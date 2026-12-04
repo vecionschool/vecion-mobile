@@ -14,6 +14,13 @@ class SchoolRepository {
     return json.map((e) => School.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// "We couldn't find your school" → asks the Vecion team to add it.
+  /// Returns the server's confirmation message to show the user.
+  Future<String> requestSchool(Map<String, dynamic> body) async {
+    final json = await _client.post<Map<String, dynamic>>('/public/schools/requests', body: body);
+    return json['message'] as String? ?? "Request received. We'll email you once your school is set up.";
+  }
+
   Future<School> findBySlug(String slug) async {
     final json = await _client.get<Map<String, dynamic>>('/public/schools/$slug');
     return School.fromJson(json);

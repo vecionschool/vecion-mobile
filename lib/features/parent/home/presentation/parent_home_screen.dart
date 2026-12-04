@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../app/theme.dart';
+import '../../../../core/plan_access/plan_features.dart';
 import '../../../../core/sessions/sessions_repository.dart';
 import '../../../../core/storage/school_storage.dart';
 import '../../../../shared/widgets/error_state_view.dart';
@@ -16,6 +17,8 @@ import '../../../communication/data/communication_models.dart';
 import '../../../communication/data/communication_repository.dart';
 import '../../../shared/student_recognition/presentation/student_of_the_week_screen.dart';
 import '../../../student/home/data/student_home_models.dart';
+import '../../../student/learning/data/learning_repository.dart';
+import '../../../student/learning/presentation/widgets/school_top_students.dart';
 import '../../academics/data/parent_academics_repository.dart';
 import '../../fees/data/parent_fees_repository.dart';
 import '../../school_life/data/parent_school_life_repository.dart';
@@ -55,6 +58,8 @@ class ParentHomeScreen extends ConsumerWidget {
               child: RefreshIndicator(
                 onRefresh: () async {
                   ref.invalidate(myChildrenProvider);
+                  ref.invalidate(quizSubjectsProvider);
+                  ref.invalidate(childSchoolTopStudentsProvider);
                 },
                 child: ListView(
                   padding: const EdgeInsets.symmetric(
@@ -161,7 +166,10 @@ class _SelectedChildBody extends ConsumerWidget {
             viewerStudentId: child.studentId,
             onTap: () => context.push(
               Routes.studentOfTheMonth,
-              extra: {'classId': child.classId!, 'className': child.className ?? ''},
+              extra: {
+                'classId': child.classId!,
+                'className': child.className ?? '',
+              },
             ),
           ),
         Container(
@@ -176,7 +184,11 @@ class _SelectedChildBody extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  StudentAvatar(photoUrl: child.photoUrl, name: child.fullName, size: 44),
+                  StudentAvatar(
+                    photoUrl: child.photoUrl,
+                    name: child.fullName,
+                    size: 44,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -213,7 +225,8 @@ class _SelectedChildBody extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => context.go(Routes.parentAcademics, extra: 3),
+                        onTap: () =>
+                            context.go(Routes.parentAcademics, extra: 3),
                         child: _AttendanceStatCard(
                           stats: attendanceStats,
                           periodLabel: term.maybeWhen(
@@ -226,7 +239,8 @@ class _SelectedChildBody extends ConsumerWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => context.go(Routes.parentAcademics, extra: 1),
+                        onTap: () =>
+                            context.go(Routes.parentAcademics, extra: 1),
                         child: _GradeStatCard(assessment: latestAssessment),
                       ),
                     ),
@@ -250,7 +264,10 @@ class _SelectedChildBody extends ConsumerWidget {
           InkWell(
             onTap: () => context.push(
               Routes.parentPayInvoice,
-              extra: {'invoice': nearestDueInvoice, 'studentId': child.studentId},
+              extra: {
+                'invoice': nearestDueInvoice,
+                'studentId': child.studentId,
+              },
             ),
             borderRadius: BorderRadius.circular(12),
             child: Container(
@@ -310,7 +327,8 @@ class _SelectedChildBody extends ConsumerWidget {
           ),
           error: (error, _) => ErrorStateView(
             error: error,
-            onRetry: () => ref.invalidate(childTimetableProvider(child.studentId)),
+            onRetry: () =>
+                ref.invalidate(childTimetableProvider(child.studentId)),
             fallbackMessage: 'Could not load the timetable.',
           ),
           data: (periods) {
@@ -350,6 +368,11 @@ class _SelectedChildBody extends ConsumerWidget {
             );
           },
           orElse: () => const SizedBox.shrink(),
+        ),
+        _ChildTopStudentsCard(
+          key: ValueKey(child.studentId),
+          studentId: child.studentId,
+          firstName: child.firstName,
         ),
         const SizedBox(height: 20),
         Row(
@@ -411,7 +434,9 @@ class _NeedsAttentionSection extends ConsumerWidget {
             _AttentionItemData(
               icon: Icons.grade_outlined,
               color: const Color(0xFF2563EB),
-              label: a.newResults == 1 ? '1 new result published' : '${a.newResults} new results published',
+              label: a.newResults == 1
+                  ? '1 new result published'
+                  : '${a.newResults} new results published',
               onTap: () => context.go(Routes.parentAcademics, extra: 1),
             ),
           if (a.attendanceIssues > 0)
@@ -427,7 +452,9 @@ class _NeedsAttentionSection extends ConsumerWidget {
             _AttentionItemData(
               icon: Icons.campaign_outlined,
               color: const Color(0xFF7C3AED),
-              label: a.announcements == 1 ? '1 new announcement' : '${a.announcements} new announcements',
+              label: a.announcements == 1
+                  ? '1 new announcement'
+                  : '${a.announcements} new announcements',
               onTap: () => context.go(Routes.parentCommunication, extra: 1),
             ),
           if (a.achievements > 0)
@@ -500,7 +527,11 @@ class _AttentionRow extends StatelessWidget {
             Expanded(
               child: Text(
                 item.label,
-                style: TextStyle(color: item.color, fontWeight: FontWeight.w600, fontSize: 12.5),
+                style: TextStyle(
+                  color: item.color,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                ),
               ),
             ),
             Icon(Icons.chevron_right, color: item.color, size: 18),
@@ -621,7 +652,11 @@ class _AttendanceStatCard extends StatelessWidget {
         children: [
           Text(
             s != null ? '${s.percent}%' : '—',
-            style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.bold, fontSize: 18),
+            style: const TextStyle(
+              color: Color(0xFF4ADE80),
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
           ),
           if (s != null) ...[
             const SizedBox(height: 6),
@@ -648,7 +683,11 @@ class _AttendanceStatCard extends StatelessWidget {
                 if (s.absent > 0) '${s.absent} absent',
                 if (s.late > 0) '${s.late} late',
               ].join(' · '),
-              style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 10, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: Color(0xFFFCA5A5),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ],
@@ -670,7 +709,11 @@ class _GradeStatCard extends StatelessWidget {
         children: [
           Text(
             a?.subjectName ?? '—',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -682,20 +725,37 @@ class _GradeStatCard extends StatelessWidget {
               children: [
                 Text(
                   '${a.score.toStringAsFixed(0)}/${a.totalMarks.toStringAsFixed(0)}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   'Grade ${a.grade}',
-                  style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.bold, fontSize: 12),
+                  style: const TextStyle(
+                    color: Color(0xFF4ADE80),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             )
           else
-            const Text('—', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+            const Text(
+              '—',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
+            ),
           const SizedBox(height: 6),
           Text(
-            a != null ? 'Latest Assessment · ${a.examName}' : 'Latest Assessment',
+            a != null
+                ? 'Latest Assessment · ${a.examName}'
+                : 'Latest Assessment',
             style: const TextStyle(color: Colors.white70, fontSize: 10),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -719,10 +779,17 @@ class _FeeBalanceStatCard extends StatelessWidget {
         children: [
           Text(
             '₦${_abbreviate(outstanding)}',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
           ),
           const SizedBox(height: 6),
-          const Text('Fee Balance', style: TextStyle(color: Colors.white70, fontSize: 11)),
+          const Text(
+            'Fee Balance',
+            style: TextStyle(color: Colors.white70, fontSize: 11),
+          ),
           if (dueDate != null)
             Text(
               'Due ${DateFormat('d MMM yyyy').format(dueDate!)}',
@@ -752,7 +819,9 @@ class _TimetableTimelineTile extends StatelessWidget {
     final isPast = entry.isPast(now);
     final dotColor = isNow
         ? kErrorColor
-        : (isPast ? const Color(0xFF94A3B8) : Theme.of(context).colorScheme.primary);
+        : (isPast
+              ? const Color(0xFF94A3B8)
+              : Theme.of(context).colorScheme.primary);
     final statusLabel = isNow ? 'Now' : (isPast ? 'Done' : 'Upcoming');
 
     return IntrinsicHeight(
@@ -768,7 +837,12 @@ class _TimetableTimelineTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: dotColor,
-                  border: isNow ? Border.all(color: dotColor.withValues(alpha: 0.3), width: 4) : null,
+                  border: isNow
+                      ? Border.all(
+                          color: dotColor.withValues(alpha: 0.3),
+                          width: 4,
+                        )
+                      : null,
                 ),
               ),
               if (!isLast)
@@ -807,7 +881,10 @@ class _TimetableTimelineTile extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             '${entry.startTime.substring(0, 5)}–${entry.endTime.substring(0, 5)}',
-                            style: const TextStyle(color: kGreyColor, fontSize: 12),
+                            style: const TextStyle(
+                              color: kGreyColor,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -880,5 +957,63 @@ class _AnnouncementPreview extends StatelessWidget {
     if (diff.inHours < 1) return '${diff.inMinutes}m ago';
     if (diff.inDays < 1) return '${diff.inHours}h ago';
     return '${diff.inDays}d ago';
+  }
+}
+
+/// "Top students in [child]'s school" for one quiz subject, with the child's
+/// own rank highlighted. Hidden when the plan has no quizzes or there are no
+/// quiz subjects yet.
+class _ChildTopStudentsCard extends ConsumerStatefulWidget {
+  final String studentId;
+  final String firstName;
+  const _ChildTopStudentsCard({
+    super.key,
+    required this.studentId,
+    required this.firstName,
+  });
+
+  @override
+  ConsumerState<_ChildTopStudentsCard> createState() =>
+      _ChildTopStudentsCardState();
+}
+
+class _ChildTopStudentsCardState extends ConsumerState<_ChildTopStudentsCard> {
+  String? _subject;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasQuizzes = ref
+        .watch(planFeaturesProvider)
+        .maybeWhen(
+          data: (f) => f.contains(kFeatureQuizzes),
+          orElse: () => false,
+        );
+    if (!hasQuizzes) return const SizedBox.shrink();
+
+    final subjects = ref.watch(quizSubjectsProvider).asData?.value ?? const [];
+    if (subjects.isEmpty) return const SizedBox.shrink();
+
+    final tags = subjects.map((s) => s.subjectTag).toList();
+    final selected = tags.contains(_subject) ? _subject! : tags.first;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: SchoolTopStudentsPanel(
+          subjects: tags,
+          selected: selected,
+          onSelect: (tag) => setState(() => _subject = tag),
+          limit: 5,
+          childStudentId: widget.studentId,
+          childName: widget.firstName,
+        ),
+      ),
+    );
   }
 }

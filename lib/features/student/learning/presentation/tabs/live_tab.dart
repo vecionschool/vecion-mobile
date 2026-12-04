@@ -26,7 +26,12 @@ class LiveTab extends ConsumerWidget {
       ),
       data: (p) {
         if (p.classId == null) {
-          return const Center(child: Text('No class assignment found.', style: TextStyle(color: kGreyColor)));
+          return const Center(
+            child: Text(
+              'No class assignment found.',
+              style: TextStyle(color: kGreyColor),
+            ),
+          );
         }
         return _LiveSessionsList(classId: p.classId!);
       },
@@ -47,14 +52,20 @@ class _LiveSessionsList extends ConsumerWidget {
       error: (error, _) => Center(
         child: ErrorStateView(
           error: error,
-          onRetry: () => ref.invalidate(classroomSessionsForClassProvider(classId)),
+          onRetry: () =>
+              ref.invalidate(classroomSessionsForClassProvider(classId)),
           fallbackMessage: 'Could not load live sessions.',
         ),
       ),
       data: (list) {
         final live = list.where((s) => s.isLive).toList();
         if (live.isEmpty) {
-          return const Center(child: Text('No live class right now.', style: TextStyle(color: kGreyColor)));
+          return const Center(
+            child: Text(
+              'No live class right now.',
+              style: TextStyle(color: kGreyColor),
+            ),
+          );
         }
         return ListView.builder(
           padding: const EdgeInsets.all(16),
@@ -64,28 +75,59 @@ class _LiveSessionsList extends ConsumerWidget {
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(999)),
-                            child: const Text('LIVE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                          ),
-                        ]),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.red,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Text(
+                                'LIVE',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 6),
-                        Text(s.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                        Text(
+                          s.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Theme.of(context).colorScheme.primary),
-                    onPressed: () => context.push(Routes.preJoinLobby, extra: {'session': s, 'title': s.title, 'className': ''}),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Theme.of(context).colorScheme.primary,
+                    ),
+                    onPressed: () => context.push(
+                      Routes.preJoinLobby,
+                      extra: {'session': s, 'title': s.title, 'className': ''},
+                    ),
                     child: const Text('Join'),
                   ),
                 ],

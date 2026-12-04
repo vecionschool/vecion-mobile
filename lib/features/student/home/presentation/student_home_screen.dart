@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../app/theme.dart';
+import '../../../../core/plan_access/plan_features.dart';
 import '../../../../core/sessions/sessions_repository.dart';
 import '../../../../core/storage/school_storage.dart';
 import '../../../../shared/widgets/error_state_view.dart';
@@ -18,6 +19,8 @@ import '../../../home/data/home_models.dart' show SchedulePeriod;
 import '../../../online_class/data/join_live_class.dart' show joinLiveClassForPeriod;
 import '../../academics/data/student_academics_models.dart';
 import '../../academics/data/student_academics_repository.dart';
+import '../../learning/data/learning_repository.dart';
+import '../../learning/presentation/widgets/school_top_students.dart';
 import '../../profile/data/student_profile_repository.dart';
 import '../data/student_home_models.dart';
 import '../data/student_home_repository.dart';
@@ -53,6 +56,8 @@ class StudentHomeScreen extends ConsumerWidget {
             ref.invalidate(myAssignmentsAsStudentProvider);
             ref.invalidate(myExamsProvider);
             ref.invalidate(myStudentProfileProvider);
+            ref.invalidate(quizSubjectsProvider);
+            ref.invalidate(schoolTopStudentsProvider);
           },
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 16),
@@ -235,6 +240,7 @@ class _StudentHomeBody extends ConsumerWidget {
                 return Column(children: due.map((a) => _DueAssignmentTile(assignment: a)).toList());
               },
             ),
+            const _TopStudentsCard(),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -459,3 +465,52 @@ class _AnnouncementPreview extends StatelessWidget {
     return '${diff.inDays}d ago';
   }
 }
+
+/// "Top students in your school" on the dashboard: a short list (top 3 plus
+/// the student's own position) for one quiz subject at a time. Hidden when
+/// the school's plan has no quizzes or there are no quiz subjects yet.
+class _TopStudentsCard extends ConsumerStatefulWidget {
+  const _TopStudentsCard();
+
+  @override
+  ConsumerState<_TopStudentsCard> createState() => _TopStudentsCardState();
+}
+
+class _TopStudentsCardState extends ConsumerState<_TopStudentsCard> {
+  String? _subject;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasQuizzes = ref.watch(planFeaturesProvider).maybeWhen(
+          data: (f) => f.contains(kFeatureQuizzes),
+          orElse: () => false,
+        );
+    if (!hasQuizzes) return const SizedBox.shrink();
+
+    final subjects = ref.watch(quizSubjectsProvider).asData?.value ?? const [];
+    if (subjects.isEmpty) return const SizedBox.shrink();
+
+    final tags = subjects.map((s) => s.subjectTag).toList();
+    final selected = tags.contains(_subject) ? _subject! : tags.first;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: SchoolTopStudentsPanel(
+          subjects: tags,
+          selected: selected,
+          onSelect: (tag) => setState(() => _subject = tag),
+          limit: 3,
+          onSeeAll: () => context.go('${Routes.studentLearning}?tab=quiz'),
+        ),
+      ),
+    );
+  }
+}
+

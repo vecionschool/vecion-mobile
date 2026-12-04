@@ -8,7 +8,10 @@ import 'tabs/live_tab.dart';
 import 'tabs/quiz_tab.dart';
 
 class StudentLearningScreen extends ConsumerWidget {
-  const StudentLearningScreen({super.key});
+  /// Which tab to open on: 'live', 'quiz' or 'library' (e.g. the dashboard's
+  /// "See all" top students link opens 'quiz'). Defaults to the first tab.
+  final String? initialTab;
+  const StudentLearningScreen({super.key, this.initialTab});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,6 +28,7 @@ class StudentLearningScreen extends ConsumerWidget {
       key: ValueKey('$hasOnlineLearning-$hasQuizzes'),
       hasOnlineLearning: hasOnlineLearning,
       hasQuizzes: hasQuizzes,
+      initialTab: initialTab,
     );
   }
 }
@@ -32,20 +36,37 @@ class StudentLearningScreen extends ConsumerWidget {
 class _LearningTabbedView extends StatefulWidget {
   final bool hasOnlineLearning;
   final bool hasQuizzes;
+  final String? initialTab;
   const _LearningTabbedView({
     super.key,
     required this.hasOnlineLearning,
     required this.hasQuizzes,
+    this.initialTab,
   });
 
   @override
   State<_LearningTabbedView> createState() => _LearningTabbedViewState();
 }
 
-class _LearningTabbedViewState extends State<_LearningTabbedView> with SingleTickerProviderStateMixin {
+class _LearningTabbedViewState extends State<_LearningTabbedView>
+    with SingleTickerProviderStateMixin {
   late final int _tabCount =
       (widget.hasOnlineLearning ? 1 : 0) + (widget.hasQuizzes ? 2 : 0);
-  late final _tabController = TabController(length: _tabCount, vsync: this);
+  late final _tabController = TabController(
+    length: _tabCount,
+    vsync: this,
+    initialIndex: _initialIndex(),
+  );
+
+  int _initialIndex() {
+    final tabs = [
+      if (widget.hasOnlineLearning) 'live',
+      if (widget.hasQuizzes) 'quiz',
+      if (widget.hasQuizzes) 'library',
+    ];
+    final i = tabs.indexOf(widget.initialTab ?? '');
+    return i < 0 ? 0 : i;
+  }
 
   @override
   void dispose() {
@@ -57,8 +78,13 @@ class _LearningTabbedViewState extends State<_LearningTabbedView> with SingleTic
   Widget build(BuildContext context) {
     if (_tabCount == 0) {
       return Scaffold(
-        bottomNavigationBar: const StudentBottomNav(current: StudentTab.learning),
-        appBar: AppBar(automaticallyImplyLeading: false, title: const Text('Learning')),
+        bottomNavigationBar: const StudentBottomNav(
+          current: StudentTab.learning,
+        ),
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: const Text('Learning'),
+        ),
         body: const Center(
           child: Padding(
             padding: EdgeInsets.all(32),
