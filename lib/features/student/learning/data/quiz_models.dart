@@ -79,7 +79,8 @@ class QuizResult {
   });
 
   int get wrongCount => totalQuestions - score;
-  double get percent => totalQuestions == 0 ? 0 : (score / totalQuestions) * 100;
+  double get percent =>
+      totalQuestions == 0 ? 0 : (score / totalQuestions) * 100;
 
   factory QuizResult.fromJson(Map<String, dynamic> json) {
     return QuizResult(
@@ -145,6 +146,64 @@ class LeaderboardEntry {
       bestScore: json['bestScore'] as int,
       averageScore: double.parse(json['averageScore'].toString()),
       attemptCount: json['attemptCount'] as int,
+    );
+  }
+}
+
+/// One student's best result in their own school for a subject.
+class SchoolTopStudent {
+  final int rank;
+  final String studentName;
+  final int bestScore;
+  final int totalQuestions;
+  final int attemptCount;
+  final bool isMe;
+
+  const SchoolTopStudent({
+    required this.rank,
+    required this.studentName,
+    required this.bestScore,
+    required this.totalQuestions,
+    required this.attemptCount,
+    required this.isMe,
+  });
+
+  factory SchoolTopStudent.fromJson(Map<String, dynamic> json) {
+    return SchoolTopStudent(
+      rank: json['rank'] as int,
+      studentName: json['studentName'] as String,
+      bestScore: json['bestScore'] as int,
+      totalQuestions: json['totalQuestions'] as int,
+      attemptCount: json['attemptCount'] as int,
+      isMe: json['isMe'] as bool? ?? false,
+    );
+  }
+}
+
+/// "Top students in your school" for a subject, plus the signed-in student's own position.
+class SchoolTopStudents {
+  final String schoolName;
+  final int studentCount;
+  final List<SchoolTopStudent> top;
+  final SchoolTopStudent? me;
+
+  const SchoolTopStudents({
+    required this.schoolName,
+    required this.studentCount,
+    required this.top,
+    required this.me,
+  });
+
+  factory SchoolTopStudents.fromJson(Map<String, dynamic> json) {
+    return SchoolTopStudents(
+      schoolName: json['schoolName'] as String,
+      studentCount: json['studentCount'] as int,
+      top: (json['top'] as List<dynamic>)
+          .map((e) => SchoolTopStudent.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      me: json['me'] == null
+          ? null
+          : SchoolTopStudent.fromJson(json['me'] as Map<String, dynamic>),
     );
   }
 }

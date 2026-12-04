@@ -414,7 +414,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.studentLearning,
-        builder: (context, state) => const StudentLearningScreen(),
+        builder: (context, state) => StudentLearningScreen(
+          // Keyed so "/student/learning?tab=quiz" re-opens on that tab even
+          // when the Learning screen is already showing.
+          key: ValueKey(state.uri.queryParameters['tab']),
+          initialTab: state.uri.queryParameters['tab'],
+        ),
       ),
       GoRoute(
         path: Routes.studentProfile,

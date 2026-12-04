@@ -10,6 +10,7 @@ import '../../../shared/widgets/initials_avatar.dart';
 import '../../../shared/widgets/school_badge.dart';
 import '../data/dummy_schools.dart';
 import '../data/school_repository.dart';
+import 'request_school_screen.dart';
 
 class SchoolSelectScreen extends ConsumerStatefulWidget {
   const SchoolSelectScreen({super.key});
@@ -186,7 +187,7 @@ class _SchoolSelectScreenState extends ConsumerState<SchoolSelectScreen> {
             child: Column(
               children: [
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () => _openRequestForm(context, _query),
                   child: const Text('Request your school to join Vecion?'),
                 ),
                 const Text(
@@ -200,6 +201,14 @@ class _SchoolSelectScreenState extends ConsumerState<SchoolSelectScreen> {
       ),
     );
   }
+}
+
+void _openRequestForm(BuildContext context, String prefillName) {
+  // Pushed imperatively: before a school is chosen the router only allows the
+  // picker route, and this form is part of that same pre-login flow.
+  Navigator.of(context).push(
+    MaterialPageRoute(builder: (_) => RequestSchoolScreen(initialSchoolName: prefillName)),
+  );
 }
 
 class _SchoolGrid extends StatelessWidget {
@@ -379,7 +388,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: () => _openRequestForm(context, query),
               child: const Text('Request your school'),
             ),
           ],

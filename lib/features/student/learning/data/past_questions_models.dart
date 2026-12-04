@@ -13,8 +13,9 @@ class PastQuestionPaper {
     required this.questionCount,
   });
 
-  String get examBoardLabel => examBoard == 'sample' ? 'Sample' : examBoard.toUpperCase();
-  String get title => '$examBoardLabel${year != null ? ' $year' : ''} $subjectTag';
+  String get examBoardLabel => examBoardDisplayName(examBoard);
+  String get title =>
+      '$examBoardLabel${year != null ? ' $year' : ''} $subjectTag';
 
   factory PastQuestionPaper.fromJson(Map<String, dynamic> json) {
     return PastQuestionPaper(
@@ -83,3 +84,11 @@ class PastQuestionItem {
     );
   }
 }
+
+/// Readable name for a backend exam board value (e.g. 'common_entrance' → 'Common Entrance').
+String examBoardDisplayName(String examBoard) => switch (examBoard) {
+  'sample' => 'Sample',
+  'post_utme' => 'POST-UTME',
+  'common_entrance' => 'Common Entrance',
+  _ => examBoard.toUpperCase(),
+};
